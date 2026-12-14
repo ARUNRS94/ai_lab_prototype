@@ -1,26 +1,20 @@
 {
-  "knowledge_dir": "data/knowledge",
-  "datasets_dir": "data/datasets",
+  "data_dir": "data",
   "plugin_dirs": ["plugins"],
-  "audit_db": "audit.db",
+  "audit_db": ":memory:",
 
   "models": {
-    "providers": [],
-    "routes": {},
-    "_example_for_foundry_local_on_azure_local": {
-      "providers": [
-        {"name": "foundry-local", "base_url": "http://foundry-local.ailab.internal/v1", "api_key": "from-key-vault"},
-        {"name": "vllm-gpu-pool", "base_url": "http://10.20.0.15:8000/v1"}
-      ],
-      "routes": {
-        "reasoning": [{"provider": "foundry-local", "model": "large-reasoning-model"},
-                      {"provider": "vllm-gpu-pool", "model": "fallback-model"}],
-        "general":   [{"provider": "foundry-local", "model": "mid-size-model"}],
-        "fast":      [{"provider": "foundry-local", "model": "small-language-model"}],
-        "creative":  [{"provider": "foundry-local", "model": "mid-size-model"}]
-      }
+    "base_url": "",
+    "api_key": "local",
+    "profiles": {
+      "reasoning": "phi-4",
+      "general": "phi-4-mini",
+      "fast": "phi-4-mini",
+      "creative": "phi-4-mini"
     }
   },
+
+  "mcp_endpoints": {},
 
   "governance": {
     "approval_threshold": "CONFIDENTIAL",
@@ -28,10 +22,10 @@
   },
 
   "users": [
-    {"user_id": "analyst",  "roles": ["analyst"],              "clearance": "CONFIDENTIAL", "department": "strategy"},
-    {"user_id": "staff",    "roles": ["staff"],                "clearance": "INTERNAL",     "department": "operations"},
-    {"user_id": "designer", "roles": ["designer"],             "clearance": "INTERNAL",     "department": "marketing"},
-    {"user_id": "manager",  "roles": ["manager", "approver"],  "clearance": "RESTRICTED",   "department": "strategy"},
-    {"user_id": "admin",    "roles": ["admin", "approver"],    "clearance": "RESTRICTED",   "department": "it"}
+    {"user_id": "analyst",  "roles": ["analyst"],             "clearance": "CONFIDENTIAL", "department": "strategy"},
+    {"user_id": "staff",    "roles": ["staff"],               "clearance": "INTERNAL",     "department": "operations"},
+    {"user_id": "designer", "roles": ["designer"],            "clearance": "INTERNAL",     "department": "marketing"},
+    {"user_id": "manager",  "roles": ["manager", "approver"], "clearance": "RESTRICTED",   "department": "strategy"},
+    {"user_id": "admin",    "roles": ["admin", "approver"],   "clearance": "RESTRICTED",   "department": "it"}
   ]
 }

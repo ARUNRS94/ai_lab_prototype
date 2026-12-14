@@ -1,4 +1,4 @@
-"""Local knowledge and data stores.
+"""Document and dataset stores behind the MCP servers. Agents never touch these directly.
 
 KnowledgeStore: indexes on-premises documents for retrieval (RAG). Every
 document carries a classification label, and search is *security-trimmed*: a
