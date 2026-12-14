@@ -28,9 +28,19 @@ Check the current free grant on the Azure Container Apps pricing page before you
 
 ## Option B: Render (no credit card)
 
-1. Push this folder to a GitHub repository.
-2. In Render: New > Web Service > pick the repo > Runtime: Docker > Instance type: Free.
-3. Render injects `PORT`; nothing else to set.
+`render.yaml` in the repo root is a Render Blueprint: one free Docker web service in
+Frankfurt with a `/health` check. Render injects `PORT`; nothing else to set.
+
+1. Push the code to GitHub (the branch you want to deploy, normally `main`).
+2. Sign in at https://dashboard.render.com with GitHub and allow access to the repository.
+3. New > Blueprint > select the repository and branch > Apply.
+4. Wait for the first build (about 3-5 minutes; follow it under the service's Logs tab).
+5. Open the `https://ailab-demo-xxxx.onrender.com` URL shown on the service page.
+   `/health` should return `{"status": "ok", ...}`.
+
+Every push to that branch redeploys automatically. To deploy without the Blueprint,
+use New > Web Service > the repo > Language: Docker > Instance type: Free, and set
+Health Check Path to `/health`.
 
 Free services sleep after 15 minutes idle and take about a minute to wake: open the link
 a few minutes before the demo. The in-memory audit log restarts with each wake.

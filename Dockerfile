@@ -12,6 +12,6 @@ COPY web ./web
 COPY main.py config.json ./
 RUN useradd -r -u 10001 ailab && chown -R ailab /app
 USER 10001
-ENV HOST=0.0.0.0 PORT=8080
+ENV HOST=0.0.0.0 PORT=8080 PYTHONUNBUFFERED=1
 EXPOSE 8080
 CMD ["python", "main.py", "serve"]
