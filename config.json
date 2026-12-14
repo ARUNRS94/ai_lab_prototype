@@ -28,10 +28,10 @@
   },
 
   "users": [
-    {"user_id": "sara.analyst",   "roles": ["analyst"],                "clearance": "CONFIDENTIAL", "department": "strategy"},
-    {"user_id": "omar.staff",     "roles": ["staff"],                  "clearance": "INTERNAL",     "department": "operations"},
-    {"user_id": "lina.designer",  "roles": ["designer"],               "clearance": "INTERNAL",     "department": "marketing"},
-    {"user_id": "khalid.manager", "roles": ["manager", "approver"],    "clearance": "RESTRICTED",   "department": "strategy"},
-    {"user_id": "admin",          "roles": ["admin", "approver"],      "clearance": "RESTRICTED",   "department": "it"}
+    {"user_id": "analyst",  "roles": ["analyst"],              "clearance": "CONFIDENTIAL", "department": "strategy"},
+    {"user_id": "staff",    "roles": ["staff"],                "clearance": "INTERNAL",     "department": "operations"},
+    {"user_id": "designer", "roles": ["designer"],             "clearance": "INTERNAL",     "department": "marketing"},
+    {"user_id": "manager",  "roles": ["manager", "approver"],  "clearance": "RESTRICTED",   "department": "strategy"},
+    {"user_id": "admin",    "roles": ["admin", "approver"],    "clearance": "RESTRICTED",   "department": "it"}
   ]
 }
