@@ -1,0 +1,67 @@
+# Reference deployment for AKS enabled by Azure Arc on Azure Local
+# (works on any CNCF Kubernetes). Model serving (Foundry Local / KAITO / vLLM)
+# is deployed separately on the GPU node pool and reached by internal DNS only.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ailab
+  labels: {pod-security.kubernetes.io/enforce: restricted}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: ailab-orchestrator, namespace: ailab}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: ailab-orchestrator}}
+  template:
+    metadata: {labels: {app: ailab-orchestrator}}
+    spec:
+      securityContext: {runAsNonRoot: true, seccompProfile: {type: RuntimeDefault}}
+      containers:
+        - name: orchestrator
+          image: registry.ailab.internal/ailab/orchestrator:0.1.0
+          ports: [{containerPort: 8080}]
+          readinessProbe: {httpGet: {path: /health, port: 8080}}
+          resources:
+            requests: {cpu: 500m, memory: 512Mi}
+            limits: {cpu: "2", memory: 2Gi}
+          securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
+          volumeMounts:
+            - {name: config, mountPath: /app/config.json, subPath: config.json}
+            - {name: knowledge, mountPath: /app/data}
+      volumes:
+        - name: config
+          configMap: {name: ailab-config}
+        - name: knowledge
+          persistentVolumeClaim: {claimName: ailab-knowledge}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: ailab-orchestrator, namespace: ailab}
+spec:
+  selector: {app: ailab-orchestrator}
+  ports: [{port: 80, targetPort: 8080}]
+---
+# Default-deny egress: pods may talk only to in-cluster services and the
+# private model-serving subnet. This is the network half of "offline".
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: deny-external-egress, namespace: ailab}
+spec:
+  podSelector: {}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector: {}
+        - ipBlock: {cidr: 10.20.0.0/16}   # model-serving / data subnet
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: {name: ailab-orchestrator, namespace: ailab}
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: ailab-orchestrator}
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource: {name: cpu, target: {type: Utilization, averageUtilization: 70}}
