@@ -1,0 +1,19 @@
+# Render Blueprint: Dashboard > New > Blueprint > pick this repo and branch.
+# One free Docker web service. Render injects PORT; no database or secrets needed.
+services:
+  - type: web
+    name: ailab-demo
+    runtime: docker
+    plan: free
+    region: frankfurt          # closest Render region to the GCC
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true           # redeploy on every push to the selected branch
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: PYTHONUNBUFFERED
+        value: "1"
+# Optional, add later under the service's Environment tab:
+#   MODEL_BASE_URL / MODEL_API_KEY  an OpenAI-compatible model endpoint you host
+#                                   (without them the built-in extractive model answers)

@@ -1,0 +1,14 @@
+# API gateway
+fastapi==0.168.0
+uvicorn==0.57.0
+# Agents and tools
+agent-framework-core==1.27.0
+agent-framework-openai==1.18.2
+mcp==2.3.0
+# Session store
+redis==8.2.0
+# Observability
+opentelemetry-sdk==1.46.1
+prometheus_client==0.26.0
+# Tests
+httpx==0.29.0

@@ -1,0 +1,13 @@
+# Local stack: portal/API + Redis session store.
+# Add a model endpoint by setting MODEL_BASE_URL (Foundry Local or any OpenAI-compatible local server).
+services:
+  ailab:
+    build: .
+    ports: ["8080:8080"]
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      AUDIT_DB: /tmp/audit.db
+      # MODEL_BASE_URL: http://host.docker.internal:5273/v1   # Foundry Local on the host
+    depends_on: [redis]
+  redis:
+    image: redis:7-alpine

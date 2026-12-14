@@ -1,0 +1,44 @@
+# AKS enabled by Azure Arc on Azure Local (any CNCF Kubernetes works).
+apiVersion: v1
+kind: Namespace
+metadata: {name: ailab, labels: {pod-security.kubernetes.io/enforce: restricted}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: ailab, namespace: ailab}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: ailab}}
+  template:
+    metadata: {labels: {app: ailab}}
+    spec:
+      securityContext: {runAsNonRoot: true, seccompProfile: {type: RuntimeDefault}}
+      containers:
+        - name: ailab
+          image: registry.ailab.internal/ailab/portal:0.2.0
+          ports: [{containerPort: 8080}]
+          env:
+            - {name: REDIS_URL, value: "redis://redis.ailab.svc:6379/0"}
+            - {name: MODEL_BASE_URL, value: "http://foundry-local.ailab.svc:5273/v1"}
+            - {name: AUDIT_DB, value: "/audit/audit.db"}
+          readinessProbe: {httpGet: {path: /health, port: 8080}}
+          resources: {requests: {cpu: 500m, memory: 512Mi}, limits: {cpu: "2", memory: 2Gi}}
+          securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
+          volumeMounts: [{name: audit, mountPath: /audit}]
+      volumes:
+        - {name: audit, persistentVolumeClaim: {claimName: ailab-audit}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: ailab, namespace: ailab}
+spec: {selector: {app: ailab}, ports: [{port: 80, targetPort: 8080}]}
+---
+# Default-deny egress: pods talk only to in-cluster services and the model subnet.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: deny-external-egress, namespace: ailab}
+spec:
+  podSelector: {}
+  policyTypes: [Egress]
+  egress:
+    - to: [{namespaceSelector: {}}, {ipBlock: {cidr: 10.20.0.0/16}}]
